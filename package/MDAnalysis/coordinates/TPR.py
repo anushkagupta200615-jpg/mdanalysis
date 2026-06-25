@@ -110,7 +110,12 @@ class TPRReader(base.SingleFrameReaderBase):
 
         state_ngtc = th.ngtc  # done init_state() in src/gmxlib/tpxio.c
         if th.bBox:
-            tpr_utils.extract_box_info(data, th.fver)
+            tpr_box = tpr_utils.extract_box_info(data, th.fver)
+            from ..lib.mdamath import triclinic_box
+            self.ts.dimensions = triclinic_box(*tpr_box.size)
+            if self.convert_units:
+                if self.ts.dimensions is not None:
+                    self.convert_pos_from_native(self.ts.dimensions[:3])
 
         if state_ngtc > 0:
             if th.fver < 69:  # redundancy due to  different versions
